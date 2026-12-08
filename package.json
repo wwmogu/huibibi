@@ -1,0 +1,52 @@
+{
+  "name": "huibibi",
+  "version": "0.3.0",
+  "private": false,
+  "description": "汇比比 (HuiBiBi) — 中国各大银行实时汇率比价、并行换算、本地隐私外汇账本与全通道汇率报警",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,green \"tsx watch server/index.ts\" \"vite\"",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/index.ts",
+    "test": "tsx --test server/tests/parser.test.ts"
+  },
+  "keywords": [
+    "exchange-rate",
+    "bank-of-china",
+    "boc",
+    "forex",
+    "currency-alert",
+    "china-banks"
+  ],
+  "homepage": "https://github.com/wwmogu/huibibi#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wwmogu/huibibi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wwmogu/huibibi/issues"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

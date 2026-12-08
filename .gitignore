@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local runtime data (user alert rules & history)
+data/
+
+# Environment variables & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
