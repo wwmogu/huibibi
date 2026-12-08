@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>汇比比 (HuiBiBi) · 开源中国各大银行实时汇率比价与报警</title>
+    <meta
+      name="description"
+      content="汇比比 (HuiBiBi)：MIT 开源自托管的中国各大银行实时汇率比价、含电汇费并行换算、纯本地隐私外汇账本与 10 通道汇率报警工具。"
+    />
+    <style>
+      :root {
+        --bg: #f6f8fc;
+        --surface: #ffffff;
+        --surface-subtle: #f8fafc;
+        --border: #e5e9f2;
+        --text: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --brand: #a71e32;
+        --brand-hover: #8d1728;
+        --brand-soft: #fdf2f4;
+        --green: #059669;
+        --green-soft: #ecfdf5;
+        --dark: #0f172a;
+        --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+        --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          'Inter',
+          -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* Nav */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+
+      .logo-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #a71e32 0%, #dc2642 100%);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(167, 30, 50, 0.25);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .nav-links a:hover {
+        color: var(--brand);
+      }
+
+      @media (max-width: 720px) {
+        .nav-links {
+          display: none;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        transition: all 0.16s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-primary {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(167, 30, 50, 0.22);
+      }
+
+      .btn-primary:hover {
+        background: var(--brand-hover);
+        border-color: var(--brand-hover);
+      }
+
+      /* Hero */
+      .hero {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 64px 24px 56px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 44px;
+        align-items: center;
+      }
+
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 40px;
+        }
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        border: 1px solid #f6ccd3;
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        margin: 0 0 18px;
+        font-size: clamp(32px, 4.4vw, 48px);
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+      }
+
+      .hero h1 span {
+        color: var(--brand);
+      }
+
+      .hero-desc {
+        font-size: 16px;
+        color: var(--text-secondary);
+        margin: 0 0 28px;
+        max-width: 540px;
+      }
+
+      .hero-cta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      .hero-meta {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      /* Interactive Preview Card */
+      .preview-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+      }
+
+      .preview-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #0f172a;
+        color: #fff;
+        font-size: 12px;
+      }
+
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .preview-tabs {
+        display: flex;
+        gap: 6px;
+        padding: 10px 14px;
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .preview-tab {
+        flex: 1;
+        border: 1px solid transparent;
+        background: transparent;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .preview-tab.active {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--brand);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .preview-body {
+        padding: 16px;
+      }
+
+      .mock-panel {
+        display: none;
+      }
+
+      .mock-panel.active {
+        display: block;
+      }
+
+      .mock-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: var(--surface);
+      }
+
+      .mock-row.best {
+        border-color: #6ee7b7;
+        background: #f0fdf9;
+      }
+
+      .mock-bank {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .mock-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--green);
+        color: #fff;
+      }
+
+      .mock-val {
+        text-align: right;
+      }
+
+      .mock-val strong {
+        display: block;
+        font-size: 16px;
+        color: var(--text);
+      }
+
+      .mock-val small {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .mock-tip {
+        font-size: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--green-soft);
+        color: #065f46;
+      }
+
+      /* Sections */
+      .section {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 56px 24px;
+      }
+
+      .section-head {
+        text-align: center;
+        max-width: 660px;
+        margin: 0 auto 38px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 10px;
+        font-size: clamp(24px, 3vw, 32px);
+        letter-spacing: -0.02em;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 15px;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      @media (max-width: 900px) {
+        .features-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      }
+
+      .feature-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        margin-bottom: 14px;
+      }
+
+      .feature-card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      /* Channels */
+      .channel-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      .channel-pill {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* Comparison table */
+      .compare-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow-x: auto;
+        box-shadow: var(--shadow-sm);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        padding: 14px 18px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        background: var(--surface-subtle);
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .ok {
+        color: var(--green);
+        font-weight: 700;
+      }
+
+      .no {
+        color: var(--text-muted);
+      }
+
+      /* Quickstart */
+      .code-box {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 16px;
+        padding: 22px 24px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13.5px;
+        line-height: 1.8;
+        overflow-x: auto;
+        position: relative;
+        max-width: 760px;
+        margin: 0 auto;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .code-comment {
+        color: #64748b;
+      }
+
+      .copy-btn {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 5px 11px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      /* Footer */
+      footer {
+        background: var(--dark);
+        color: #94a3b8;
+        padding: 40px 24px;
+        margin-top: 32px;
+        font-size: 13px;
+      }
+
+      .footer-inner {
+        max-width: 1140px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      footer a {
+        color: #e2e8f0;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="nav-inner">
+        <a href="#" class="logo">
+          <span class="logo-mark">汇</span>
+          <span>汇比比 <span style="font-weight: 500; color: #64748b; font-size: 13px">HuiBiBi</span></span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#features">核心功能</a>
+          <a href="#channels">推送通道</a>
+          <a href="#compare">差异对比</a>
+          <a href="#quickstart">30秒部署</a>
+        </div>
+
+        <a
+          href="https://github.com/wwmogu/huibibi"
+          target="_blank"
+          rel="noreferrer"
+          class="btn btn-primary"
+        >
+          ★ GitHub 开源仓库
+        </a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">MIT 开源 · 100% 本地隐私 · 零订阅费</div>
+        <h1>
+          看懂真实银行牌价，<br />
+          <span>不错过每一次换汇好价</span>
+        </h1>
+        <p class="hero-desc">
+          专为留学生、海外华人与跨境家庭打造的开源自托管汇率看板。原生直连
+          <strong>中国银行 / 中国建设银行 / 招商银行</strong> 实时官网牌价，集多行比价、含电汇费并行换算、智能极值/阶梯报警与纯本地外汇账本于一体。
+        </p>
+
+        <div class="hero-cta">
+          <a
+            href="https://github.com/wwmogu/huibibi"
+            target="_blank"
+            rel="noreferrer"
+            class="btn btn-primary"
+          >
+            前往 GitHub 获取源码
+          </a>
+          <a href="#quickstart" class="btn">30 秒本地 / 树莓派部署</a>
+        </div>
+
+        <div class="hero-meta">
+          <span>✓ 三大行官网实时直连</span>
+          <span>✓ 10 种免费 Webhook 推送</span>
+          <span>✓ BYOK 自带 AI Key</span>
+        </div>
+      </div>
+
+      <div class="preview-card" aria-label="汇比比功能交互预览">
+        <div class="preview-bar">
+          <div class="dots">
+            <span class="dot" style="background: #ef4444"></span>
+            <span class="dot" style="background: #f59e0b"></span>
+            <span class="dot" style="background: #10b981"></span>
+          </div>
+          <span>汇比比 · 实时看板预览（示例数据）</span>
+          <span style="color: #34d399">● LIVE</span>
+        </div>
+
+        <div class="preview-tabs">
+          <button type="button" class="preview-tab active" data-tab="compare">
+            多行比价
+          </button>
+          <button type="button" class="preview-tab" data-tab="wire">
+            含电汇费换算
+          </button>
+          <button type="button" class="preview-tab" data-tab="alert">
+            智能/阶梯报警
+          </button>
+        </div>
+
+        <div class="preview-body">
+          <div class="mock-panel active" id="panel-compare">
+            <div class="mock-row best">
+              <div class="mock-bank">
+                <span class="mock-badge">#1 购汇最优</span>
+                <span>中国银行</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong style="color: #a71e32">668.90</strong>
+                <small>买卖点差 0.42% · 汇买 666.09</small>
+              </div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-bank">
+                <span>招商银行</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong>669.05</strong>
+                <small>买卖点差 0.43% · 每1万多花 ¥15</small>
+              </div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-bank">
+                <span>中国建设银行</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong>669.17</strong>
+                <small>买卖点差 0.52% · 每1万多花 ¥27</small>
+              </div>
+            </div>
+            <div class="mock-tip">
+              💡 实时对比购汇最省 &amp; 结汇最赚排行，自动标注买卖点差与钞汇差防坑提示。
+            </div>
+          </div>
+
+          <div class="mock-panel" id="panel-wire">
+            <div class="mock-row best">
+              <div class="mock-bank">
+                <span class="mock-badge">#1 总价最省</span>
+                <span>中国建设银行</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong>¥ 67,063.92</strong>
+                <small>购汇 10,000 USD + 含电汇参考费 ¥147</small>
+              </div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-bank">
+                <span>中国银行</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong>¥ 67,127.91</strong>
+                <small>含电汇参考费 ¥217 · 多花 ¥63.99</small>
+              </div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-bank">
+                <span>招商银行</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong>¥ 67,166.90</strong>
+                <small>含电汇参考费 ¥250 · 多花 ¥102.98</small>
+              </div>
+            </div>
+            <div class="mock-tip">
+              💡 牌价最便宜 ≠ 总价最便宜！勾选境内手续费与电报费，自动重排真实到手成本。
+            </div>
+          </div>
+
+          <div class="mock-panel" id="panel-alert">
+            <div class="mock-row best">
+              <div class="mock-bank">
+                <span class="mock-badge">一句话解析</span>
+                <span>“招行澳元近7天新低”</span>
+              </div>
+              <div class="mock-val">
+                <strong style="color: #059669; font-size: 13px">智能极值 · 7天新低</strong>
+                <small>零 API 费用本地直接解析</small>
+              </div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-bank">
+                <span>阶梯网格分批购汇</span>
+              </div>
+              <div class="mock-val tabular">
+                <strong style="font-size: 13px">4 批阶梯闹钟</strong>
+                <small>667.1 / 664.4 / 661.7 / 659.1</small>
+              </div>
+            </div>
+            <div class="mock-tip">
+              🔔 后台每分钟自动巡检，触发即推个人微信 / Bark / 飞书 / 钉钉 / Telegram。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2>把换汇前后的真实痛点，一次解决干净</h2>
+        <p>拒绝广告、拒绝微信服务号折叠过期、拒绝把个人账本上传云端。</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">🏦</div>
+          <h3>多银行官网直连 &amp; 点差对比</h3>
+          <p>
+            实时抓取中国银行、建设银行、招商银行四价牌价（现汇/现钞买与卖），自动计算买卖点差 % 并按购汇最省 / 结汇最赚一键排行。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🧮</div>
+          <h3>含电汇费并行换算器</h3>
+          <p>
+            支持算式输入（如 <code>3500+1500</code>），同屏对比多家银行所需人民币与差价，并可勾选境内电汇手续费与电报费计算真实总成本。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🔔</div>
+          <h3>四合一智能报警引擎</h3>
+          <p>
+            支持固定目标价、24h/7d/30d 区间新低新高极值、短线异动百分比以及「阶梯网格」一键批量生成分批换汇提醒闹钟。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>币种详情与历史分位</h3>
+          <p>
+            本地沉淀 30 天时序历史，提供 24h / 7d / 30d 交互式趋势曲线、区间最高/最低/均值、历史分位与三行实时横评。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>纯本地隐私外汇账本</h3>
+          <p>
+            购汇/结汇记录 100% 保存在浏览器本地存储，自动算持仓均价、实时浮盈浮亏与当年个人 $50,000 便利化额度备忘，支持 JSON 备份恢复。
+          </p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">✨</div>
+          <h3>BYOK（自带 Key）AI 能力</h3>
+          <p>
+            支持 OpenAI / Gemini / DeepSeek / 通义千问 / 本地 Ollama：解锁一句话自然语言建报警（无 Key 亦可本地离线解析）与银行回单截图 OCR 记账。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="channels">
+      <div class="section-head">
+        <h2>10 种零成本自托管推送通道，永不过期</h2>
+        <p>摆脱微信公众号 1–2 个月过期与折叠漏看的烦恼，锁屏秒级直达手机。</p>
+      </div>
+
+      <div class="channel-pills">
+        <span class="channel-pill">💬 Server酱（个人微信）</span>
+        <span class="channel-pill">💬 PushPlus（个人微信）</span>
+        <span class="channel-pill">💬 WxPusher（个人微信）</span>
+        <span class="channel-pill">🏢 企业微信</span>
+        <span class="channel-pill">🪶 飞书机器人</span>
+        <span class="channel-pill">📌 钉钉机器人</span>
+        <span class="channel-pill">🍎 Bark（iOS 强提醒）</span>
+        <span class="channel-pill">🤖 ntfy（安卓 / 桌面）</span>
+        <span class="channel-pill">✈️ Telegram Bot</span>
+        <span class="channel-pill">🔗 通用 JSON Webhook</span>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="section-head">
+        <h2>为什么选择开源自托管的「汇比比」？</h2>
+        <p>对比传统汇率 App 与微信服务号工具的核心差异。</p>
+      </div>
+
+      <div class="compare-card">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>汇比比 (HuiBiBi)</th>
+              <th>传统换算 App</th>
+              <th>微信服务号工具</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>真实银行四价（购汇 + 结汇 + 钞汇差）</td>
+              <td class="ok">✓ 完整支持</td>
+              <td class="no">多为国际中间价</td>
+              <td class="no">常仅看购汇价</td>
+            </tr>
+            <tr>
+              <td>含跨境电汇费真实总成本对比</td>
+              <td class="ok">✓ 一键勾选重排</td>
+              <td class="no">不支持</td>
+              <td class="no">不支持</td>
+            </tr>
+            <tr>
+              <td>报警规则数量与推送有效期</td>
+              <td class="ok">✓ 无限条 · 永不过期</td>
+              <td class="no">常需付费订阅</td>
+              <td class="no">限条数 · 易折叠过期</td>
+            </tr>
+            <tr>
+              <td>外汇账本数据隐私</td>
+              <td class="ok">✓ 100% 本机不上传</td>
+              <td class="no">云端账号绑定</td>
+              <td class="no">强绑定微信</td>
+            </tr>
+            <tr>
+              <td>开源可审计 &amp; 树莓派 4 自部署</td>
+              <td class="ok">✓ MIT 开源 · &lt;100MB 内存</td>
+              <td class="no">闭源</td>
+              <td class="no">闭源</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="section-head">
+        <h2>30 秒本地启动（Windows / macOS / Linux / 树莓派 4）</h2>
+        <p>只需 Node.js 20+，常驻内存不到 100MB，极低开销 24 小时默默帮你盯汇率。</p>
+      </div>
+
+      <div class="code-box">
+        <button type="button" class="copy-btn" id="copy-cmd">复制命令</button>
+        <div id="cmd-text">
+          <span class="code-comment"># 1. 克隆开源仓库</span><br />
+          git clone https://github.com/wwmogu/huibibi.git<br />
+          cd huibibi<br /><br />
+          <span class="code-comment"># 2. 安装依赖并构建</span><br />
+          npm install<br />
+          npm run build<br /><br />
+          <span class="code-comment"># 3. 启动服务（访问 http://localhost:3001）</span><br />
+          npm start
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-inner">
+        <div>
+          <strong style="color: #fff">汇比比 (HuiBiBi)</strong> · MIT License ·
+          仅作个人学习与参考，不构成任何交易或投资建议。
+        </div>
+        <div style="display: flex; gap: 18px">
+          <a href="https://github.com/wwmogu/huibibi" target="_blank" rel="noreferrer">GitHub 源码</a>
+          <a href="https://github.com/wwmogu/huibibi/issues" target="_blank" rel="noreferrer">提交 Issue / PR</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      document.querySelectorAll('.preview-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preview-tab').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.mock-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById('panel-' + btn.dataset.tab);
+          if (target) target.classList.add('active');
+        });
+      });
+
+      const copyBtn = document.getElementById('copy-cmd');
+      copyBtn.addEventListener('click', () => {
+        const text =
+          'git clone https://github.com/wwmogu/huibibi.git\ncd huibibi\nnpm install\nnpm run build\nnpm start';
+        navigator.clipboard?.writeText(text).then(() => {
+          copyBtn.textContent = '已复制 ✓';
+          setTimeout(() => (copyBtn.textContent = '复制命令'), 2000);
+        });
+      });
+    </script>
+  </body>
+</html>
